@@ -1,0 +1,42 @@
+local Lighting = game:GetService("Lighting")
+
+-- 1. GIỮ NGUYÊN LOGIC SƯƠNG MÙ CỦA BẠN
+Lighting.FogColor = Color3.fromRGB(25, 20, 45) 
+Lighting.FogStart = 0
+Lighting.FogEnd = 40 -- Tăng nhẹ để không quá mờ mịt
+
+-- 2. ĐIỀU CHỈNH ĐỂ TỐI SẦM NHẸ (CHÌA KHÓA Ở ĐÂY)
+Lighting.ClockTime = 0 -- Thiết lập trời tối
+Lighting.Brightness = 0.5 -- Giảm độ sáng môi trường xuống mức thấp
+Lighting.GlobalShadows = true
+Lighting.ExposureCompensation = -0.5 -- Làm tối sầm nhẹ toàn bộ khung hình
+
+-- 3. MÀU SẮC MÔI TRƯỜNG (ÁM TỐI NHƯNG KHÔNG ĐEN HẲN)
+-- Ambient giúp các vùng tối vẫn có một chút sắc tím sâu
+Lighting.Ambient = Color3.fromRGB(15, 12, 25) 
+Lighting.OutdoorAmbient = Color3.fromRGB(5, 5, 10)
+
+-- 4. TẠO ÁNH SÁNG VÀNG ẤM NHẸ TỪ CÁC ĐÈN (GIỐNG TRONG ẢNH)
+-- Đoạn này sẽ tự động tìm các Part có tên là "LightPart" để tạo đèn
+for _, object in pairs(workspace:GetDescendants()) do
+    if object:IsA("BasePart") and (object.Name == "LightPart" or object.Name == "Lamp") then
+        
+        -- Tạo ánh sáng vàng lan tỏa nhẹ
+        local pointLight = Instance.new("PointLight")
+        pointLight.Color = Color3.fromRGB(255, 190, 110) -- Vàng ấm nhẹ
+        pointLight.Brightness = 1.8 -- Không quá chói
+        pointLight.Range = 14 -- Độ lan tỏa vừa phải
+        pointLight.Shadows = true -- Đổ bóng để tạo chiều sâu cho tủ sách
+        pointLight.Parent = object
+        
+        -- Làm phần bóng đèn hơi phát sáng
+        object.Material = Enum.Material.Neon
+        object.Transparency = 0.2
+    end
+end
+
+-- 5. THÊM CHÚT TƯƠNG PHẢN ĐỂ MÀU TÍM VÀ VÀNG TÁCH BIỆT
+local colorCorrection = Lighting:FindFirstChild("GameColor") or Instance.new("ColorCorrectionEffect", Lighting)
+colorCorrection.Name = "GameColor"
+colorCorrection.Contrast = 0.1 -- Tăng nhẹ độ tương phản
+colorCorrection.Saturation = -0.05 -- Giảm màu một chút cho cảm giác cũ kỹ
